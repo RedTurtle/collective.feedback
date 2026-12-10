@@ -38,7 +38,7 @@ class FeedbackDelete(Service):
             feedbacks = (
                 tool.search(query={"uid": search_value})
                 if valid_uuid
-                else tool.search(query={"title": search_value})
+                else tool.search_by_title(search_value)
             )
             for feedback in feedbacks:
                 res = tool.delete(id=feedback.intid)
