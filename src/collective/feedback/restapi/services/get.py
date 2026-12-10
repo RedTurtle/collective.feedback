@@ -124,14 +124,12 @@ class FeedbackGet(Service):
         """
         Return data for single object
         """
-        results = []
+        tool = getUtility(ICollectiveFeedbackStore)
         commented_object = self.get_commented_obj(uid=search_value)
         if not commented_object:
-            tool = getUtility(ICollectiveFeedbackStore)
-            results = tool.search(query={"title": search_value})
+            results = tool.search_by_title(search_value)
             title = search_value
         else:
-            tool = getUtility(ICollectiveFeedbackStore)
             results = tool.search(query={"uid": search_value})
             title = commented_object.title
 

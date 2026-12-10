@@ -70,6 +70,19 @@ class CollectiveFeedbackStore(object):
             )
         return sorted(records, key=lambda k: k.attrs[sort_index] or "", reverse=reverse)
 
+    def search_by_title(self, title):
+        """
+        Feedbacks for paths that are not Plone contents (e.g. /search) have
+        no uid and are identified only by their title.
+        The title index is full-text, so it also matches other titles that
+        contain the same words: keep only exact matches without uid.
+        """
+        return [
+            record
+            for record in self.search(query={"title": title})
+            if not record.attrs.get("uid") and record.attrs.get("title") == title
+        ]
+
     def parse_query_params(self, index, value):
         """ """
         if index == self.text_index:

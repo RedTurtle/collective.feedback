@@ -294,3 +294,48 @@ class TestGet(unittest.TestCase):
         response = self.api_session.get(self.url + "?has_unread=false")
 
         self.assertEqual(response.json()["items"], [])
+
+    def test_single_page_feedbacks_match_exact_title_only(self):
+        now = datetime.now()
+        self.add_record(vote=4, date=now, comment="ok", title="Ricerca")
+        self.add_record(vote=2, date=now, comment="ko", title="Ricerca")
+        self.add_record(vote=1, date=now, title="Ricerca avanzata")
+        self.add_record(
+            vote=3, date=now, title="Ricerca farmacie", uid=self.document.UID()
+        )
+
+        response = self.api_session.get(self.url + "/Ricerca")
+        res = response.json()
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(res["items_total"], 2)
+        self.assertEqual(sorted(x["vote"] for x in res["items"]), [2, 4])
+
+    def test_single_page_feedbacks_with_many_records(self):
+        # zope.index < 6.1 breaks text searches on Python 3.10+ when a word
+        # is in more than 10 documents (KeyError in okascore)
+        now = datetime.now()
+        for i in range(15):
+            self.add_record(vote=i % 5 + 1, date=now, title="Ricerca")
+
+        response = self.api_session.get(self.url + "/Ricerca")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["items_total"], 15)
+
+    def test_delete_single_page_feedbacks_match_exact_title_only(self):
+        now = datetime.now()
+        self.add_record(vote=4, date=now, title="Ricerca")
+        self.add_record(vote=1, date=now, title="Ricerca avanzata")
+        self.add_record(
+            vote=3, date=now, title="Ricerca farmacie", uid=self.document.UID()
+        )
+
+        response = self.api_session.delete(self.url + "-delete/Ricerca")
+        transaction.commit()
+
+        self.assertEqual(response.status_code, 204)
+        self.assertEqual(
+            sorted(x.attrs.get("title") for x in self.tool.search()),
+            ["Ricerca avanzata", "Ricerca farmacie"],
+        )

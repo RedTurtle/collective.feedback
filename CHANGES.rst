@@ -5,7 +5,13 @@ Changelog
 1.2.1 (unreleased)
 ------------------
 
-- Nothing changed yet.
+- Fix ``@feedback/<title>`` and ``@feedback-delete/<title>`` for non-content paths:
+  match the title exactly, instead of every feedback whose title contains the same words
+  (e.g. "Ricerca" also returned/deleted feedbacks of "Ricerca farmacie per turno").
+  Note: on Python 3.10+ these calls need ``zope.index>=6.1``, older versions raise
+  a ``KeyError`` when a word is in more than 10 feedbacks
+  (https://github.com/zopefoundation/zope.index/pull/48).
+  [cekk]
 
 
 1.2.0 (2025-02-28)
